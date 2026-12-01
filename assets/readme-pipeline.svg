@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 376" role="img" aria-labelledby="title desc">
+  <title id="title">Detection pipeline</title>
+  <desc id="desc">A file or public URL is decoded and routed to the speech, image, or video detector. Each path returns a verdict and evidence, with PDF export when available.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+      <path d="M1 1l5 2.5L1 6" fill="none" stroke="#526274" stroke-width="1.2"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="898" height="374" rx="6" fill="#fff" stroke="#c4ccd5"/>
+  <g fill="none" stroke="#526274" stroke-width="1.5">
+    <path d="M450 87v23M164 120v-10h572v10"/>
+    <path d="M164 120v14" marker-end="url(#arrow)"/>
+    <path d="M450 110v24" marker-end="url(#arrow)"/>
+    <path d="M736 120v14" marker-end="url(#arrow)"/>
+    <path d="M164 242v24h572v-24m-286 0v35"/>
+    <path d="M450 277v13" marker-end="url(#arrow)"/>
+  </g>
+  <g fill="#f5f7fa" stroke="#9aa8b7">
+    <rect x="282" y="23" width="336" height="64" rx="4"/>
+    <rect x="30" y="136" width="268" height="106" rx="4"/>
+    <rect x="316" y="136" width="268" height="106" rx="4"/>
+    <rect x="602" y="136" width="268" height="106" rx="4"/>
+    <rect x="282" y="292" width="336" height="61" rx="4"/>
+  </g>
+  <g font-family="system-ui, 'Segoe UI', sans-serif" text-anchor="middle">
+    <g fill="#182534" font-size="20" font-weight="700">
+      <text x="450" y="50">File or public URL</text>
+      <text x="164" y="165">Speech</text>
+      <text x="450" y="165">Image</text>
+      <text x="736" y="165">Video</text>
+      <text x="450" y="317">Real / Fake assessment</text>
+    </g>
+    <g fill="#36485a" font-size="16">
+      <text x="450" y="73">Decode and identify media type</text>
+      <text x="164" y="191">Sample speech windows</text>
+      <text x="164" y="215">Spectra-AASIST3</text>
+      <text x="450" y="191">EfficientNet-B4 on face crops</text>
+      <text x="450" y="215">Whole-image ViT if no faces</text>
+      <text x="736" y="191">GenD on sampled frame faces</text>
+      <text x="736" y="215">Whole-image ViT if no faces</text>
+      <text x="450" y="339">Evidence and PDF export</text>
+    </g>
+  </g>
+</svg>
