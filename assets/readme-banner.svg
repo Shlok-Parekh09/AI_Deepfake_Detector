@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 390" role="img" aria-labelledby="title">
+<title id="title">AI Deepfake Detector</title>
+<defs>
+  <linearGradient id="bg" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#071421"/><stop offset="1" stop-color="#132542"/></linearGradient>
+  <linearGradient id="signal"><stop stop-color="#35e3bb"/><stop offset="1" stop-color="#99baff"/></linearGradient>
+  <pattern id="grid" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M34 0H0V34" fill="none" stroke="#a4c8ff" stroke-opacity=".13"/></pattern>
+</defs>
+<rect width="1200" height="390" rx="26" fill="url(#bg)"/>
+<rect x="724" y="24" width="448" height="342" rx="16" fill="url(#grid)"/>
+<circle cx="948" cy="195" r="132" fill="#071421" fill-opacity=".65" stroke="#537497"/>
+<circle cx="948" cy="195" r="105" fill="none" stroke="#446784" stroke-dasharray="3 9"/>
+<path d="M786 101v-27h30m264 0h30v27m0 188v27h-30m-264 0h-30v-27" fill="none" stroke="#83aac9" stroke-width="2"/>
+<path d="M798 195h26l12-21 13 45 16-68 17 99 19-132 17 146 18-128 18 103 16-111 18 139 17-113 18 63 14-43 14 21h49" fill="none" stroke="url(#signal)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<g font-family="system-ui,Segoe UI,sans-serif">
+  <text x="67" y="85" fill="#52e5c2" font-size="20" font-weight="650" letter-spacing="4">MEDIA FORENSICS</text>
+  <text x="62" y="176" fill="#f4f8ff" font-size="74" font-weight="750">AI Deepfake</text>
+  <text x="62" y="249" fill="#f4f8ff" font-size="74" font-weight="750">Detector</text>
+  <path d="M68 287h56" stroke="#52e5c2" stroke-width="3"/>
+  <text x="67" y="331" fill="#bdd0eb" font-size="25">Speech  /  Image  /  Video</text>
+</g>
+</svg>
