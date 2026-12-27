@@ -4,9 +4,22 @@
 
 # AI Deepfake Detector
 
-**Investigate suspicious speech, images, and video.** Upload a file or submit a public media URL, review the detector’s Real/Fake assessment and the evidence it sampled, then download a PDF for follow-up.
+**Investigate suspicious speech, images, and video.** Upload a file or submit a public media URL, review the detector’s Real/Fake assessment and the evidence it sampled, then download a PDF audit report for follow-up.
 
-[Try the app](https://huggingface.co/spaces/Shlok0829/deepfake) · [Screenshots](#see-it-in-action) · [Quick start](#quick-start) · [Detection pipeline](#detection-pipeline) · [API](#api) · [Research and training](#research-and-training) · [Star on GitHub](https://github.com/Shlok-Parekh09/AI_Deepfake_Detector)
+[Try the app](https://huggingface.co/spaces/Shlok0829/deepfake) · [Screenshots](#see-it-in-action) · [Capabilities](#what-you-can-do) · [Detection pipeline](#detection-pipeline) · [Tech stack](#architecture--tech-stack) · [Quick start](#quick-start) · [API](#api) · [Research and training](#research-and-training) · [Roadmap](#roadmap) · [License](#license) · [Star on GitHub](https://github.com/Shlok-Parekh09/AI_Deepfake_Detector)
+
+---
+
+## Overview
+
+Most open-source deepfake detectors are single-modality research scripts that break on real-world codecs, while commercial tools are opaque, cloud-only black boxes that force investigators to upload sensitive media to paid third-party servers.
+
+**AI Deepfake Detector** bridges that gap with a transparent, self-hostable forensic workflow across **speech, still images, and video**:
+- **Content-based routing:** Inspects media streams rather than trusting file extensions (for example, audio-only `.mp4` or `.webm` files route automatically to speech forensics).
+- **Evidence-first review:** Surfaces waveforms, spectrograms, face-level disagreements, and sampled video frames alongside every verdict so a human reviewer can verify what the models actually saw.
+- **Audit-ready exports:** Generates downloadable PDF reports containing source-file hashes, analysis scope, and model provenance.
+
+---
 
 ## See it in action
 
@@ -24,16 +37,19 @@ The dashboard, results, and report below come from a local run using a computer-
 
 [<img src="assets/screenshots/pdf-report.png" alt="First page of the PDF assessment exported from the completed speech scan" width="560">](assets/screenshots/pdf-report.png)
 
+---
 
 ## What you can do
 
 | Workflow | What you get |
 | --- | --- |
-| Analyze a file | Decoder-based routing for speech, still images, and video, with a 1 GB upload limit in the local app. |
-| Check a public URL | Submit media through the dashboard or send a list of URLs to the batch API. |
-| Inspect the evidence | Review speech coverage, image face results, or sampled video frames when available. Waveforms and spectrograms help navigate audio. |
-| Export an assessment | Download a PDF when report generation succeeds. The audit record includes source-file hashes and model provenance. |
-| Revisit a scan | Use browser history and, when configured, signed-in history sync through Firebase and Cloud Firestore. |
+| **Analyze a file** | Decoder-based routing for speech, still images, and video, with a 1 GB upload limit in the local app. |
+| **Check a public URL** | Submit media through the dashboard or send a list of URLs to the batch API (`/api/v1/detect/batch`). |
+| **Inspect the evidence** | Review speech coverage windows, image face results and disagreements, or sampled video frames when available. Waveforms and spectrograms help navigate audio. |
+| **Export an assessment** | Download a PDF when report generation succeeds. The audit record includes source-file hashes and model provenance. |
+| **Revisit a scan** | Use browser history and, when configured, signed-in history sync through Firebase and Cloud Firestore. |
+
+---
 
 ## Detection pipeline
 
@@ -41,75 +57,133 @@ The dashboard, results, and report below come from a local run using a computer-
 
 | Input | Detector | How the assessment is produced |
 | --- | --- | --- |
-| Speech | [Spectra-AASIST3][spectra] | Decodes to 16 kHz mono, applies preemphasis, and aggregates native logit margins across up to 32 distributed windows of 64,600 samples. Short windows are filled by repeating the crop. |
-| Image | EfficientNet-B4 + [Community Forensics ViT-S/16][commfor] | Scores up to 16 detected faces, averages their evidence, and records disagreements. Without a detected face, the whole-image model evaluates a central crop. |
-| Video | [GenD CLIP-L/14][gend] + Community Forensics ViT-S/16 | Samples up to 15 frames, aligns up to 16 faces per frame, averages face evidence within each frame, and then averages frame evidence. If the sampled frames contain no faces, the whole-image model evaluates central crops from those frames. |
+| **Speech** | [Spectra-AASIST3][spectra] | Decodes to 16 kHz mono, applies preemphasis, and aggregates native logit margins across up to 32 distributed windows of 64,600 samples. Short windows are filled by repeating the crop. |
+| **Image** | EfficientNet-B4 + [Community Forensics ViT-S/16][commfor] | Scores up to 16 detected faces, averages their evidence, and records disagreements. Without a detected face, the whole-image model evaluates a central crop. |
+| **Video** | [GenD CLIP-L/14][gend] + Community Forensics ViT-S/16 | Samples up to 15 frames, aligns up to 16 faces per frame, averages face evidence within each frame, and then averages frame evidence. If the sampled frames contain no faces, the whole-image model evaluates central crops from those frames. |
 
-The backend identifies media by its contents. Audio-only MP4 or WebM files route to speech analysis. Decoder support depends on the codec and runtime, and browser playback can support fewer formats than the backend. See the [decoder reference](docs/MEDIA_SUPPORT.md#decoding).
+### Media routing & decoder notes
+- The backend identifies media by its **contents**, not just its file extension. Audio-only MP4 or WebM files route directly to speech analysis.
+- Decoder support depends on the codec and runtime (FFmpeg/FFprobe), and browser playback can support fewer formats than the backend.
+- See the [decoder reference](docs/MEDIA_SUPPORT.md#decoding) for supported containers, codecs, and fallback behavior.
+
+---
+
+## Architecture & tech stack
+
+| Layer | Technologies | Role |
+| --- | --- | --- |
+| **Frontend** | React, TypeScript, Vite | Interactive upload/URL dashboard, audio waveform & spectrogram viewer, scan history, and PDF report download. |
+| **Backend API** | Python 3.10+, FastAPI, Uvicorn | Multipart file intake, URL/batch fetching, content-based routing, inference orchestration, and PDF report generation. |
+| **AI & Forensics** | PyTorch, Torchvision, Spectra-AASIST3, GenD CLIP-L/14, EfficientNet-B4, Community Forensics ViT-S/16 | Modality-specific deepfake detection, face alignment, windowing, and whole-image fallback inference. |
+| **Media Processing** | FFmpeg, FFprobe | Broad container/codec decoding, frame sampling, and 16 kHz mono audio extraction. |
+| **Persistence & Auth** | Browser Storage, Firebase, Cloud Firestore (optional) | Local scan history and optional signed-in cross-device sync. |
+| **Deployment** | Docker, Hugging Face Spaces | Containerized CPU/GPU inference deployment. |
+
+---
 
 ## Quick start
 
-Clone the repository and run the following commands from its root. The browser interface uses Node.js and npm. For local inference, you also need Python, FFmpeg/FFprobe for broad media support, and compatible model checkpoints.
+### Prerequisites
+- **Frontend:** Node.js and `npm`
+- **Backend / Local Inference:** Python 3.10+, `pip`, FFmpeg/FFprobe (on your `PATH`), and compatible model checkpoints
+
+### 1. Run the frontend
+
+Clone the repository and start the Vite development server from the repository root:
 
 ```bash
-git clone https://github.com/Shlok-Parekh09/AI_Deepfake_Detector.git
+git clone [https://github.com/Shlok-Parekh09/AI_Deepfake_Detector.git](https://github.com/Shlok-Parekh09/AI_Deepfake_Detector.git)
 cd AI_Deepfake_Detector
 npm ci --prefix frontend
 npm run dev
 ```
 
-Open the local address printed by Vite. To configure the UI, copy [frontend/.env.example](frontend/.env.example) to `frontend/.env.local`. The dashboard currently sends scans to the hosted API configured in the [dashboard source](frontend/src/app/pages/Dashboard.tsx). Use the local API directly with the curl example below. The Firebase variables configure account features. Restart Vite after changing the file.
+Open the local address printed by Vite. To configure the UI, copy [frontend/.env.example](frontend/.env.example) to `frontend/.env.local`.
+- The dashboard currently sends scans to the hosted API configured in the [dashboard source](frontend/src/app/pages/Dashboard.tsx). To test your local backend directly, use the `curl` examples in the [API](#api) section below.
+- Firebase variables in `.env.local` enable optional account and history-sync features. Restart Vite after editing `.env.local`.
 
-### Run the API locally
+### 2. Run the API locally
 
-Create and activate a Python virtual environment. Install matching PyTorch and torchvision builds for your platform before installing the remaining runtime dependencies. The Dockerfile uses Python 3.10 and CPU builds. Start FastAPI from the repository root.
+Create and activate a Python virtual environment. Install matching `torch` and `torchvision` builds for your platform (CPU or CUDA) before installing the remaining runtime dependencies. The `Dockerfile` uses Python 3.10 and CPU builds. Start FastAPI from the repository root:
 
 ```bash
 python -m venv .venv
 # PowerShell activation: .venv\Scripts\Activate.ps1
 # macOS/Linux activation: source .venv/bin/activate
-# Install matching torch and torchvision builds first.
+
+# Install matching torch and torchvision builds for your platform first.
 python -m pip install -r backend/requirements-space.txt
 python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
 
-Open the interactive API reference at `http://localhost:8000/docs`. Check `/api/v1/model/status` before running an inference request.
+Open the interactive OpenAPI/Swagger docs at `http://localhost:8000/docs`, and check `/api/v1/model/status` before running an inference request.
 
-| Checkpoint | Configuration |
+### 3. Configure model checkpoints
+
+| Checkpoint | Default Path / Environment Variable |
 | --- | --- |
-| Speech | Place weights at `model_weights/audio/spectra_aasist3/model.safetensors` or set `DEEPFAKE_AUDIO_CHECKPOINT`. |
-| Video faces | Place weights at `model_weights/video/gend_clip_l14/model.safetensors` or set `DEEPFAKE_VIDEO_CHECKPOINT`. |
-| Image faces | Supply the compatible EfficientNet-B4 checkpoint through the local weight registry or `DEEPFAKE_VISION_CHECKPOINT`. |
-| Whole-image fallback | Supply the pinned Community Forensics checkpoint using the path specified by the [model loader](backend/models/whole_image.py). |
+| **Speech** | Place weights at `model_weights/audio/spectra_aasist3/model.safetensors` or set `DEEPFAKE_AUDIO_CHECKPOINT`. |
+| **Video faces** | Place weights at `model_weights/video/gend_clip_l14/model.safetensors` or set `DEEPFAKE_VIDEO_CHECKPOINT`. |
+| **Image faces** | Supply the compatible EfficientNet-B4 checkpoint through the local weight registry or `DEEPFAKE_VISION_CHECKPOINT`. |
+| **Whole-image fallback** | Supply the pinned Community Forensics checkpoint using the path specified by the [model loader](backend/models/whole_image.py). |
 
-Checkpoint files are excluded from Git. The hosted backend uses pinned copies from a private model repository. See the [checkpoint registry](backend/models/weight_registry.py), [inference loader](backend/inference/predictor.py), and [Dockerfile](Dockerfile) for weight discovery and deployment details.
+Checkpoint files are excluded from Git. For self-hosting, download the public upstream weights from [Spectra-AASIST3][spectra], [GenD CLIP-L/14][gend], and [Community Forensics ViT-S/16][commfor] (the hosted backend pulls pinned copies from a private mirror for uptime). See the [checkpoint registry](backend/models/weight_registry.py), [inference loader](backend/inference/predictor.py), and [Dockerfile](Dockerfile) for weight discovery and deployment details.
+
+---
 
 ## API
 
-All paths below begin with `/api/v1`.
+All endpoints below are prefixed with `/api/v1`.
 
 | Method | Path | Input or purpose |
 | --- | --- | --- |
-| POST | `/detect` | Multipart upload with a `file` field |
-| POST | `/detect/url` | JSON object with a `url` string |
-| POST | `/detect/batch` | JSON object with a `urls` array |
-| GET | `/health` | Service health |
-| GET | `/model/status` | Model runtime status |
-| GET | `/media/capabilities` | Decoder availability and candidate formats |
+| `POST` | `/detect` | Multipart upload with a `file` field |
+| `POST` | `/detect/url` | JSON object with a `url` string |
+| `POST` | `/detect/batch` | JSON object with a `urls` array |
+| `GET` | `/health` | Service health check |
+| `GET` | `/model/status` | Loaded model runtime status |
+| `GET` | `/media/capabilities` | Decoder availability and candidate formats |
 
+### Example requests
+
+**Analyze a local file:**
 ```bash
 curl -F "file=@sample.wav" http://localhost:8000/api/v1/detect
 ```
 
-Use `curl.exe` in Windows PowerShell if `curl` resolves to a PowerShell alias. The [response schema](backend/api/routes.py) describes the verdict, analysis scope, and optional report fields.
+**Analyze a public media URL:**
+```bash
+curl -X POST http://localhost:8000/api/v1/detect/url \
+  -H "Content-Type: application/json" \
+  -d '{"url": "[https://example.com/media/sample.mp4](https://example.com/media/sample.mp4)"}'
+```
+
+**Batch-analyze multiple URLs:**
+```bash
+curl -X POST http://localhost:8000/api/v1/detect/batch \
+  -H "Content-Type: application/json" \
+  -d '{"urls": ["[https://example.com/a.jpg](https://example.com/a.jpg)", "[https://example.com/b.wav](https://example.com/b.wav)"]}'
+```
+
+**Check runtime & decoder status:**
+```bash
+curl http://localhost:8000/api/v1/model/status
+curl http://localhost:8000/api/v1/media/capabilities
+```
+
+> **Windows PowerShell note:** Use `curl.exe` if `curl` resolves to PowerShell's `Invoke-WebRequest` alias. See the [response schema](backend/api/routes.py) for the full verdict payload, analysis scope, and optional report fields.
+
+---
 
 ## Interpretation and limits
 
-- Treat a verdict as one piece of evidence in a review. Scores are uncalibrated, and performance can change with generators, codecs, recording conditions, and edits.
-- Video assessment samples frames. It can miss brief changes and does not assess the soundtrack. Submit extracted speech separately for an audio assessment.
-- Whole-image inference evaluates central crops. Changes outside those crops can be missed.
-- Speech assessment requires at least one second of non-silent audio. The coverage report shows which windows were processed, and short inserted segments can fall between them.
-- For sensitive media, review the app’s privacy information before uploading. Saved scans may include filenames, hashes, previews, assessment metadata, and PDFs.
+- **Human review required:** Treat a verdict as one piece of evidence in an investigation. Scores are uncalibrated, and performance can shift with new generators, codecs, recording conditions, and post-processing edits.
+- **Video soundtrack separation:** Video assessment samples visual frames only—it can miss brief edits and does **not** assess the soundtrack. Extract and submit the speech track separately for audio analysis.
+- **Whole-image crop scope:** When no faces are detected, whole-image inference evaluates central crops. Manipulations outside those crops can be missed.
+- **Speech coverage:** Speech assessment requires at least one second of non-silent audio. The coverage report shows which windows were processed; short spliced segments can fall between sampled windows.
+- **Privacy:** For sensitive media, review the app’s privacy behavior before uploading. Saved scans may include filenames, hashes, previews, assessment metadata, and generated PDFs.
+
+---
 
 ## Research and training
 
@@ -122,7 +196,36 @@ Use `curl.exe` in Windows PowerShell if `curl` resolves to a PowerShell alias. T
 | [Evaluation code](backend/evaluation/) | Metrics and confusion matrix utilities |
 | [Local layout](docs/LOCAL_LAYOUT.md) · [Frontend checks](docs/FRONTEND_CHECKS.md) | Repository structure and front-end verification |
 
-When filing a bug, include the media type, codec if known, the endpoint or dashboard action, and the error. Share a reproducible sample only when you have permission. See the model cards for the terms that apply to the upstream weights.
+---
+
+## Roadmap
+
+- [ ] **Joint audio-visual video analysis:** Demux video soundtracks with FFmpeg and run `Spectra-AASIST3` alongside `GenD CLIP-L/14` frame analysis.
+- [ ] **Score calibration & regression suite:** Add temperature/Platt scaling and automated codec-compression benchmarks to reduce synthetic-speech false negatives.
+- [ ] **Tiled whole-image inference:** Replace central-crop fallback with multi-crop/tiled evaluation so off-center edits are not missed.
+- [ ] **Local-first UI toggle:** Route the Vite frontend to a local FastAPI backend via `.env.local` out of the box.
+
+---
+
+## Contributing
+
+Contributions are welcome—especially around decoder edge cases, evaluation datasets, calibration benchmarks, and frontend accessibility.
+
+When filing a bug report, please include:
+1. The media type and codec (if known)
+2. The API endpoint or dashboard action
+3. The full error message or unexpected output
+
+Share a reproducible media sample only when you have permission to do so.
+
+---
+
+## License
+
+This project's source code is licensed under the [MIT License](./LICENSE). Upstream model weights remain subject to their respective model cards and licenses:
+- [Spectra-AASIST3][spectra]
+- [GenD CLIP-L/14][gend]
+- [Community Forensics ViT-S/16][commfor]
 
 If this project helps your work, **star the repository** to support it.
 
